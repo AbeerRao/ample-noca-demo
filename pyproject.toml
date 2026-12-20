@@ -1,0 +1,47 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "ample-noca-demo"
+version = "0.1.0"
+description = "Standalone Apache-2.0 reference demo composing NVIDIA NOCA with Ample external tamper-evident receipts and offline verification."
+readme = "README.md"
+requires-python = ">=3.12"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [{ name = "ISRM Labs AB" }]
+dependencies = [
+    "ample-receipts-client>=0.5.1",
+    "ample-receipts-verifier>=0.5.1",
+    "cryptography>=42.0",
+    "httpx>=0.27,<0.29",
+    "starlette>=0.37,<1.0",
+    "uvicorn>=0.29,<1.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "pytest-asyncio>=0.24",
+    "ruff>=0.6",
+]
+
+[project.scripts]
+ample-noca-demo = "ample_noca_demo.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/ample_noca_demo"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E9", "F", "B", "S"]
+ignore = ["S101"]

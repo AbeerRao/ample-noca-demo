@@ -1,0 +1,1 @@
+{"choices":[{"content":null,"finish_reason":"tool_calls","index":0,"refusal":null,"tool_calls":[{"arguments":"{\"x\":640,\"y\":360,\"observation_id\":\"obs-initial-001\"}","id":"call_noca_click_1","name":"computer_click_and_verify"}]}],"id":"chatcmpl-noca-step-1"}

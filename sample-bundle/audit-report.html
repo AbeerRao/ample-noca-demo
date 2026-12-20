@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:;">
+<title>Ample Audit Report — INTACT — ample-noca-demo-local</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-alt: #f1f5f9;
+  --border: #cbd5e1;
+  --border-subtle: #e2e8f0;
+  --text: #0f172a;
+  --muted: #475569;
+  --intact-bg: #ecfdf5;
+  --intact-fg: #065f46;
+  --intact-bd: #6ee7b7;
+  --defect-bg: #fef2f2;
+  --defect-fg: #991b1b;
+  --defect-bd: #fca5a5;
+  --warn-bg: #fffbeb;
+  --warn-fg: #92400e;
+  --warn-bd: #fcd34d;
+  --info-bg: #eff6ff;
+  --info-fg: #1e40af;
+  --info-bd: #93c5fd;
+  --c4-bg: #dcfce7;
+  --c4-fg: #14532d;
+  --c3-bg: #dbeafe;
+  --c3-fg: #1e3a8a;
+  --c2-bg: #e0e7ff;
+  --c2-fg: #312e81;
+  --c1-bg: #fef3c7;
+  --c1-fg: #78350f;
+  --none-bg: #fee2e2;
+  --none-fg: #7f1d1d;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    "Liberation Mono", monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    Helvetica, Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0b1120;
+    --surface: #111827;
+    --surface-alt: #1e293b;
+    --border: #334155;
+    --border-subtle: #1f2937;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --intact-bg: #052e16;
+    --intact-fg: #86efac;
+    --intact-bd: #166534;
+    --defect-bg: #450a0a;
+    --defect-fg: #fca5a5;
+    --defect-bd: #991b1b;
+    --warn-bg: #451a03;
+    --warn-fg: #fcd34d;
+    --warn-bd: #92400e;
+    --info-bg: #172554;
+    --info-fg: #93c5fd;
+    --info-bd: #1d4ed8;
+    --c4-bg: #14532d;
+    --c4-fg: #bbf7d0;
+    --c3-bg: #1e3a8a;
+    --c3-fg: #bfdbfe;
+    --c2-bg: #312e81;
+    --c2-fg: #c7d2fe;
+    --c1-bg: #78350f;
+    --c1-fg: #fde68a;
+    --none-bg: #7f1d1d;
+    --none-fg: #fecaca;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 48px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.container {
+  max-width: 1120px;
+  margin: 0 auto;
+}
+header.banner {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px 24px;
+  margin-bottom: 20px;
+  background: var(--surface);
+}
+header.banner.is-intact {
+  border-color: var(--intact-bd);
+  border-left: 6px solid var(--intact-fg);
+}
+header.banner.is-findings {
+  border-color: var(--defect-bd);
+  border-left: 6px solid var(--defect-fg);
+}
+.banner-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.subtitle {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.verdict-pill {
+  display: inline-block;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.03em;
+  border: 1px solid transparent;
+}
+.verdict-pill.intact {
+  background: var(--intact-bg);
+  color: var(--intact-fg);
+  border-color: var(--intact-bd);
+}
+.verdict-pill.findings {
+  background: var(--defect-bg);
+  color: var(--defect-fg);
+  border-color: var(--defect-bd);
+}
+.callout {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  font-size: 13px;
+}
+.callout.warn {
+  background: var(--warn-bg);
+  color: var(--warn-fg);
+  border-color: var(--warn-bd);
+}
+.callout.defect {
+  background: var(--defect-bg);
+  color: var(--defect-fg);
+  border-color: var(--defect-bd);
+}
+.callout.info {
+  background: var(--info-bg);
+  color: var(--info-fg);
+  border-color: var(--info-bd);
+}
+section.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 18px 22px;
+  margin-bottom: 18px;
+}
+section.card.findings-card {
+  border-color: var(--defect-bd);
+}
+h2 {
+  margin: 0 0 12px;
+  font-size: 16px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+h3 {
+  margin: 14px 0 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+dl.meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 10px 20px;
+  margin: 0;
+}
+dl.meta div {
+  padding: 8px 10px;
+  background: var(--surface-alt);
+  border-radius: 6px;
+  border: 1px solid var(--border-subtle);
+}
+dl.meta dt {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  margin-bottom: 2px;
+}
+dl.meta dd {
+  margin: 0;
+  font-size: 13px;
+  word-break: break-word;
+}
+code, .mono {
+  font-family: var(--mono);
+  font-size: 12px;
+  word-break: break-all;
+}
+.level-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.level-box {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  background: var(--surface-alt);
+  text-align: center;
+}
+.level-box .count {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.2;
+  margin-top: 4px;
+}
+.level-box .sub {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.badge-c4 { background: var(--c4-bg); color: var(--c4-fg); }
+.badge-c3 { background: var(--c3-bg); color: var(--c3-fg); }
+.badge-c2 { background: var(--c2-bg); color: var(--c2-fg); }
+.badge-c1 { background: var(--c1-bg); color: var(--c1-fg); }
+.badge-none { background: var(--none-bg); color: var(--none-fg); }
+.badge-intact { background: var(--intact-bg); color: var(--intact-fg); }
+.badge-defect { background: var(--defect-bg); color: var(--defect-fg); }
+.badge-warn { background: var(--warn-bg); color: var(--warn-fg); }
+.badge-muted {
+  background: var(--surface-alt);
+  color: var(--muted);
+  border: 1px solid var(--border);
+}
+.badge-ack { background: var(--info-bg); color: var(--info-fg); }
+.table-wrap {
+  overflow-x: auto;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+th, td {
+  text-align: left;
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--border-subtle);
+  vertical-align: top;
+}
+th {
+  background: var(--surface-alt);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  white-space: nowrap;
+}
+tr.row-defect {
+  background: var(--defect-bg);
+}
+table.compact th, table.compact td {
+  padding: 5px 8px;
+  font-size: 12px;
+}
+.label-chip {
+  display: inline-block;
+  padding: 1px 6px;
+  margin: 1px 4px 1px 0;
+  border-radius: 4px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  font-family: var(--mono);
+  font-size: 11px;
+}
+details {
+  margin-top: 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+details > summary {
+  cursor: pointer;
+  padding: 10px 14px;
+  font-weight: 600;
+  background: var(--surface-alt);
+  border-radius: 7px;
+  list-style-position: inside;
+}
+details[open] > summary {
+  border-bottom: 1px solid var(--border);
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+details > .details-body {
+  padding: 12px 14px;
+}
+ul.notes {
+  margin: 8px 0 0;
+  padding-left: 20px;
+  color: var(--muted);
+  font-size: 12px;
+}
+ul.limits {
+  margin: 6px 0 0;
+  padding-left: 20px;
+  font-size: 13px;
+}
+ul.limits li {
+  margin-bottom: 4px;
+}
+footer {
+  margin-top: 24px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+}
+.closing-statement {
+  font-weight: 700;
+  color: var(--text);
+}
+@media print {
+  body { background: #ffffff; color: #000000; padding: 0; }
+  section.card, header.banner { break-inside: avoid; box-shadow: none; }
+  details { border: none; }
+}
+</style>
+</head>
+<body>
+<main class="container">
+<header class="banner is-intact"><div class="banner-top"><div><h1 class="title">Ample Receipts Offline Audit Report</h1><p class="subtitle">Rule: ample-receipt-bundle-v1 · Issuer: ample-noca-demo-local · Tenant: noca-demo</p></div><span class="verdict-pill intact">INTACT</span></div><div class="callout info"><strong>Verdict detail:</strong> INTACT; call receipts by level: <code>C4 0, C3 0, C2 12, C1 0, NONE 0</code></div></header>
+<section class="card"><h2>Bundle Summary</h2><dl class="meta"><div><dt>Bundle Directory</dt><dd><code>sample-bundle/bundle</code></dd></div><div><dt>Issuer</dt><dd><code>ample-noca-demo-local</code></dd></div><div><dt>Tenant</dt><dd><code>noca-demo</code></dd></div><div><dt>Head Seq</dt><dd><code>14</code></dd></div><div><dt>Head Chain Hash</dt><dd><code>efa3710402f4aca77e887ddddcefcf9493cfbbe35f0685c7e3289ce27b2250c8</code></dd></div><div><dt>Trusted Keys Source</dt><dd>Out-of-band key file (--keys)</dd></div><div><dt>Ledger Coverage</dt><dd>14 event(s), 14 receipt(s), 14 signature row(s)</dd></div><div><dt>Decision Replay</dt><dd>Not requested</dd></div></dl><h3>Ledger Key Timeline</h3><div class="table-wrap"><table class="compact"><thead><tr><th>Effective From Seq</th><th>Key ID</th></tr></thead><tbody><tr><td><code>1</code></td><td><code>ed25519:ae334f41dfe7fee9940a553691e89ce0</code></td></tr></tbody></table></div></section>
+<section class="card"><h2>Verification Findings <span class="badge badge-intact">0 FINDINGS</span></h2><p>No bundle, chain, signature, anchor, bucket, genesis, or call findings were detected for the inputs supplied to this verification.</p></section>
+<section class="card"><h2>Call-Receipt Verification Levels</h2><div class="level-grid"><div class="level-box"><div><span class="badge badge-c4">C4</span></div><div class="count">0</div></div><div class="level-box"><div><span class="badge badge-c3">C3</span></div><div class="count">0</div></div><div class="level-box"><div><span class="badge badge-c2">C2</span></div><div class="count">12</div></div><div class="level-box"><div><span class="badge badge-c1">C1</span></div><div class="count">0</div></div><div class="level-box"><div><span class="badge badge-none">NONE</span></div><div class="count">0</div></div><div class="level-box"><div><span class="badge badge-ack">ACK_HELD</span></div><div class="count">12</div><div class="sub">of 13 audited</div></div></div><div class="table-wrap"><table class="compact"><tbody><tr><th>Call Receipts</th><td>12</td></tr><tr><th>Client-Key Notices</th><td>1</td></tr><tr><th>Client Keys</th><td>Given (--client-keys)</td></tr><tr><th>Pinned TSA Certs</th><td>Not given (no --check-anchors --tsa-cert)</td></tr><tr><th>Bucket Listing</th><td>Not given</td></tr><tr><th>Held Acks</th><td>13 given (--held-acks); ACK_HELD on 12 receipt(s)</td></tr><tr><th>Unreachable Levels</th><td>C3, C4 (required input not provided or unusable)</td></tr></tbody></table></div><h3>What Each Level Proves — and Does Not Prove</h3><div class="table-wrap"><table class="compact"><thead><tr><th>Level</th><th>What It Proves (MUST-122)</th><th>What It Does Not Prove</th></tr></thead><tbody><tr><td><span class="badge badge-c4">C4</span></td><td>C4 Anchored in write-once storage: a later rewrite by the ledger key&#x27;s holder alone shows in the bucket listing the auditor took, if someone else owns the bucket. It does not hold against the ledger key&#x27;s holder and the bucket&#x27;s owner together, or against the ledger key&#x27;s holder alone when it owns the bucket.</td><td>Does not hold against the ledger key&#x27;s holder and the bucket owner acting together, or against the operator alone when it owns the bucket. A listing reflects only the moment it was taken.</td></tr><tr><td><span class="badge badge-c3">C3</span></td><td>C3 Time-stamped: the record existed by the time-stamp authority&#x27;s time. That clock is independent of the ledger key&#x27;s holder only if the authority the auditor pinned is. The authority&#x27;s certificate was judged by its pin only: its validity dates and revocation were not checked.</td><td>A time-stamp is an upper bound on existence, not when the call or ledger began. Alone it does not catch a re-stamped rewrite; TSA certificate validity dates and revocation are not checked.</td></tr><tr><td><span class="badge badge-c2">C2</span></td><td>C2 Chained: the receipts service received these exact statement bytes and chained them, and a change to them shows unless the ledger key&#x27;s holder signs the chain again. The time and the order are the word of the ledger key&#x27;s holder unless an anchor backs them, or a held ack that someone else kept.</td><td>Time and order are the ledger key holder&#x27;s word unless backed by an anchor or a held ack kept by another party. The operator can rebuild and re-sign the chain up to the last external anchor or held copy.</td></tr><tr><td><span class="badge badge-c1">C1</span></td><td>C1 Signed: the holder of the customer&#x27;s client key signed this record of a call. This is the customer&#x27;s own account of the call.</td><td>The customer&#x27;s own account of the call: does not show that the upstream sent those bytes, that the call happened, or when it occurred (times are the customer&#x27;s clock).</td></tr><tr><td><span class="badge badge-none">NONE</span></td><td>NONE: this receipt reached no level. Its findings say why.</td><td>Reached no level (for example: missing or unusable --client-keys, bad client signature, malformed receipt, or unintroduced client key).</td></tr></tbody></table></div><div class="callout info"><strong>What no level proves:</strong><ul class="limits"><li>Upstream honesty or execution: a receipt records the client&#x27;s signed statement, not proof that an upstream sent those bytes or that the answer is true or was used.</li><li>Completeness: unwrapped clients, lost unsent tails on ephemeral disks, and deleted spools leave no trace; sequence holes show only inside one instance once a later statement arrives.</li><li>Model weights: a call receipt makes no claim about which model weights ran.</li><li>Out-of-band trust anchors: public keys and TSA certificates must be obtained separately; no key list or certificate copy inside a bundle is a trust anchor.</li><li>No revocation in pilot: lost client or ledger keys cannot be revoked and close that ledger.</li></ul><p style="margin:8px 0 0"><strong>Tamper-evident, not tamper-proof.</strong></p></div></section>
+<section class="card"><h2>Anchor, Bucket &amp; Genesis Proofs</h2><div class="table-wrap"><table><thead><tr><th>Proof Layer</th><th>Status</th><th>Detail</th></tr></thead><tbody><tr><td><strong>RFC 3161 TSA &amp; Directory Anchors</strong></td><td><span class="badge badge-muted">NOT CHECKED</span></td><td>Run with <code>--check-anchors --tsa-cert FILE</code> to verify TSA and WORM directory anchors.</td></tr><tr><td><strong>Write-Once Bucket Listing (R08 / C4)</strong></td><td><span class="badge badge-muted">NOT GIVEN</span></td><td>Run with <code>--bucket-listing DIR</code> (taken with the auditor's own read access) for C4.</td></tr></tbody></table></div></section>
+<section class="card"><h2>Per-Receipt Verification Table (12 call receipt(s))</h2><div class="table-wrap"><table class="compact"><thead><tr><th>Seq</th><th>Level</th><th>Ack</th><th>Statement SHA-256</th><th>Statement ID</th><th>Call Metadata</th><th>Labels</th></tr></thead><tbody><tr><td><code>3</code></td><td><span class="badge badge-c2">C2</span></td><td><span class="badge badge-ack">ACK_HELD</span></td><td><code>f7510245781c5b505ceaeac668c1c7a0e27843c6bd14b15582abbebec3d9aad6</code></td><td><code>c3d61662-c22f-48c3-9495-f037c1dc043a</code></td><td>CALL · CHAT_COMPLETIONS · COMPLETED · HELD</td><td><span class="label-chip">agent_run=noca-task-001</span><span class="label-chip">agent_step=1</span></td></tr><tr><td><code>4</code></td><td><span class="badge badge-c2">C2</span></td><td><span class="badge badge-ack">ACK_HELD</span></td><td><code>f905d641249a447a86daff7f8c42baaa85902f735fba378780048e2df191ff7f</code></td><td><code>263abda2-97c6-4c54-8bb9-32af5b2acf0a</code></td><td>CALL · CHAT_COMPLETIONS · COMPLETED · HELD</td><td><span class="label-chip">agent_run=noca-task-001</span><span class="label-chip">agent_step=2</span></td></tr><tr><td><code>5</code></td><td><span class="badge badge-c2">C2</span></td><td><span class="badge badge-ack">ACK_HELD</span></td><td><code>d37f3c159ee2a7b505ffa59b7922e4f84ab78cc30ec5438be6df7aa78535cf97</code></td><td><code>af2b8ff3-8974-4481-b076-094fa8952e15</code></td><td>CALL · OPAQUE · COMPLETED · OFF</td><td><span class="label-chip">approval=approve</span><span class="label-chip">noca_seam=host-approval</span><span class="label-chip">noca_target=workstation-01</span><span class="label-chip">noca_task=noca-task-001</span></td></tr><tr><td><code>6</code></td><td><span class="badge badge-c2">C2</span></td><td><span class="badge badge-ack">ACK_HELD</span></td><td><code>7dca02907f2729ca98db9c9fec339909f3a18853ba56b2b2a2764e14021b90a6</code></td><td><code>2e8d9bf3-5f66-439b-a925-b1ceb3b13f58</code></td><td>CALL · OPAQUE · COMPLETED · OFF</td><td><span class="label-chip">caller_mode=native</span><span class="label-chip">controller=computer</span><span class="label-chip">noca_seam=controller-proxy</span><span class="label-chip">noca_target=workstation-01</span><span class="label-chip">noca_task=noca-task-001</span></td></tr><tr><td><code>7</code></td><td><span class="badge badge-c2">C2</span></td><td><span class="badge badge-ack">ACK_HELD</span></td><td><code>eaa1e9a8b1548c185b39c86e44b2fa2343158ce9af6ffd9f11fac912abd3b611</code></td><td><code>de9db708-6c05-489e-8d32-98bdcbbc6790</code></td><td>CALL · OPAQUE · COMPLETED · OFF</td><td><span class="label-chip">noca_kind=task-summary</span><span class="label-chip">noca_seam=sandbox-export</span><span class="label-chip">noca_task=noca-task-001</span></td></tr><tr><td><code>8</code></td><td><span class="badge badge-c2">C2</span></td><td><span class="badge badge-ack">ACK_HELD</span></td><td><code>fc61e6442f85139ebd9317bc219867f1b8b940001b8dadea6300fd4a93a143c8</code></td><td><code>d75764a1-f13d-4c53-8b0e-1774ad9acc62</code></td><td>CALL · OPAQUE · COMPLETED · OFF</td><td><span class="label-chip">noca_kind=step-result</span><span class="label-chip">noca_seam=sandbox-export</span><span class="label-chip">noca_task=noca-task-001</span></td></tr><tr><td><code>9</code></td><td><span class="badge badge-c2">C2</span></td><td><span class="badge badge-ack">ACK_HELD</span></td><td><code>0e88da7ce5ecbf60a534626ed1fbe1ca49b1f84a9aab1e2afc8aba1696fe3571</code></td><td><code>33690694-f35a-4bee-8b86-dd21d3293a96</code></td><td>CALL · OPAQUE · COMPLETED · OFF</td><td><span class="label-chip">noca_kind=approval-request</span><span class="label-chip">noca_seam=sandbox-export</span><span class="label-chip">noca_task=noca-task-001</span></td></tr><tr><td><code>10</code></td><td><span class="badge badge-c2">C2</span></td><td><span class="badge badge-ack">ACK_HELD</span></td><td><code>ee31a1bd6953c7bc07ee9045b12c10896f39984e132f9be013a1224e7edf6211</code></td><td><code>e56a748c-9206-41c8-82a1-5610d3d6ab37</code></td><td>CALL · OPAQUE · COMPLETED · OFF</td><td><span class="label-chip">noca_kind=event-created</span><span class="label-chip">noca_seam=sandbox-export</span><span class="label-chip">noca_task=noca-task-001</span></td></tr><tr><td><code>11</code></td><td><span class="badge badge-c2">C2</span></td><td><span class="badge badge-ack">ACK_HELD</span></td><td><code>545781ec74f52fff0acd7b8220bdefd5f7bb0401742d3b11eb267d7e751e3043</code></td><td><code>48f7f211-f9b7-436c-9073-4a29c56f29e5</code></td><td>CALL · OPAQUE · COMPLETED · OFF</td><td><span class="label-chip">noca_kind=event-request_queued</span><span class="label-chip">noca_seam=sandbox-export</span><span class="label-chip">noca_task=noca-task-001</span></td></tr><tr><td><code>12</code></td><td><span class="badge badge-c2">C2</span></td><td><span class="badge badge-ack">ACK_HELD</span></td><td><code>02a8dbe2c2070f288e7d23e0dccf4ab7ca85531caef77b74f5e431a72fd6fcac</code></td><td><code>3e045391-3bcf-4de1-a097-7d887f95afab</code></td><td>CALL · OPAQUE · COMPLETED · OFF</td><td><span class="label-chip">noca_kind=event-response_recorded</span><span class="label-chip">noca_seam=sandbox-export</span><span class="label-chip">noca_task=noca-task-001</span></td></tr><tr><td><code>13</code></td><td><span class="badge badge-c2">C2</span></td><td><span class="badge badge-ack">ACK_HELD</span></td><td><code>6e8e1c8c5dbb461efcba06f2771c7cfef19574ab17817fa77746a87d7a980917</code></td><td><code>c321919f-f630-46e9-b025-bb5c1c97d096</code></td><td>CALL · OPAQUE · COMPLETED · OFF</td><td><span class="label-chip">noca_kind=event-audit</span><span class="label-chip">noca_seam=sandbox-export</span><span class="label-chip">noca_task=noca-task-001</span></td></tr><tr><td><code>14</code></td><td><span class="badge badge-c2">C2</span></td><td><span class="badge badge-ack">ACK_HELD</span></td><td><code>e54353c5be0331224bb4090888a55dd80c989ac4ae65d38d878b15ea7aacd171</code></td><td><code>419cde63-9f8e-48b8-992d-c4872c704b61</code></td><td>CALL · OPAQUE · COMPLETED · OFF</td><td><span class="label-chip">caller_mode=lite</span><span class="label-chip">controller=computer</span><span class="label-chip">noca_seam=controller-proxy</span><span class="label-chip">noca_target=workstation-01</span><span class="label-chip">noca_task=noca-lite-session-001</span></td></tr></tbody></table></div></section>
+<footer><span class="closing-statement">Tamper-evident, not tamper-proof.</span><span>Offline report — zero network requests, zero JavaScript (<code>ample-receipt-bundle-v1</code>).</span></footer>
+</main>
+</body>
+</html>

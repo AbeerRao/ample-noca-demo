@@ -1,0 +1,25 @@
+{
+  "cross_check": {
+    "controller_actions": 1,
+    "findings": [],
+    "host_approvals": 1,
+    "ok": true,
+    "sandbox_approvals": 1
+  },
+  "run_id": "noca-task-001",
+  "tamper_drill": {
+    "bundle_clean_rc": 0,
+    "bundle_tampered_rc": 1,
+    "ok": true,
+    "reveal_clean_rc": 0,
+    "reveal_tampered_rc": 1
+  },
+  "verifier": {
+    "agent_run_rc": 0,
+    "agent_run_stdout": "agent-run: bundle verdict INTACT\nrun noca-task-001: steps 2 tool-receipts 0 unplaced 0\nSTEP 1 C2 c3d61662-c22f-48c3-9495-f037c1dc043a CHAT_COMPLETIONS COMPLETED instance a461d7f7-5487-4fc4-a466-bec9dac7ece5 seq 1\nSTEP 2 C2 263abda2-97c6-4c54-8bb9-32af5b2acf0a CHAT_COMPLETIONS COMPLETED instance a461d7f7-5487-4fc4-a466-bec9dac7ece5 seq 2\nTOOL_CALL_NOT_RECORDED 1 call_noca_click_1\nTOOL_RESULT_NOT_CHECKED 1 call_noca_click_1 NO_RECORD\nresult: DEFECTS 0 NOTES 2",
+    "bundle_rc": 0,
+    "bundle_stdout": "ample-receipt-bundle-v1 at sample-bundle/bundle (issuer ample-noca-demo-local)\n  14 event(s), 14 receipt(s) checked, 14 signature row(s)\n  head: seq 14 chain_hash efa3710402f4aca77e887ddddcefcf9493cfbbe35f0685c7e3289ce27b2250c8\n  trusted keys: handed over out of band (--keys)\n  key from seq 1: ed25519:ae334f41dfe7fee9940a553691e89ce0\n  decision replay: not requested\n  call receipts (call-receipt spec 12): 12 call receipt(s), 1 client-key notice(s), tenant noca-demo\n    client keys: from the auditor's client key file (--client-keys)\n    pinned certificates: NOT GIVEN (no --check-anchors --tsa-cert)\n    bucket listing: NOT GIVEN\n    held acks: 13 given (--held-acks); ACK_HELD on 12 call receipt(s)\n    so this run could not reach: C3, C4\n    seq 3 C2 f7510245781c5b505ceaeac668c1c7a0e27843c6bd14b15582abbebec3d9aad6 ACK_HELD\n    seq 4 C2 f905d641249a447a86daff7f8c42baaa85902f735fba378780048e2df191ff7f ACK_HELD\n    seq 5 C2 d37f3c159ee2a7b505ffa59b7922e4f84ab78cc30ec5438be6df7aa78535cf97 ACK_HELD\n    seq 6 C2 7dca02907f2729ca98db9c9fec339909f3a18853ba56b2b2a2764e14021b90a6 ACK_HELD\n    seq 7 C2 eaa1e9a8b1548c185b39c86e44b2fa2343158ce9af6ffd9f11fac912abd3b611 ACK_HELD\n    seq 8 C2 fc61e6442f85139ebd9317bc219867f1b8b940001b8dadea6300fd4a93a143c8 ACK_HELD\n    seq 9 C2 0e88da7ce5ecbf60a534626ed1fbe1ca49b1f84a9aab1e2afc8aba1696fe3571 ACK_HELD\n    seq 10 C2 ee31a1bd6953c7bc07ee9045b12c10896f39984e132f9be013a1224e7edf6211 ACK_HELD\n    seq 11 C2 545781ec74f52fff0acd7b8220bdefd5f7bb0401742d3b11eb267d7e751e3043 ACK_HELD\n    seq 12 C2 02a8dbe2c2070f288e7d23e0dccf4ab7ca85531caef77b74f5e431a72fd6fcac ACK_HELD\n    seq 13 C2 6e8e1c8c5dbb461efcba06f2771c7cfef19574ab17817fa77746a87d7a980917 ACK_HELD\n    seq 14 C2 e54353c5be0331224bb4090888a55dd80c989ac4ae65d38d878b15ea7aacd171 ACK_HELD\n    C2 Chained: the receipts service received these exact statement bytes and chained them, and a change to them shows unless the ledger key's holder signs the chain again. The time and the order are the word of the ledger key's holder unless an anchor backs them, or a held ack that someone else kept.\nverdict: INTACT; call receipts by level: C4 0, C3 0, C2 12, C1 0, NONE 0\nTamper-evident, not tamper-proof.",
+    "reveal_call_rc": 0,
+    "reveal_call_stdout": "MATCH"
+  }
+}
