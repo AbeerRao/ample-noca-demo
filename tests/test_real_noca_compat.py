@@ -36,7 +36,7 @@ def test_host_approval_wrapper_invokes_exact_noca_cli_argv(tmp_path: Path) -> No
 
     def fake_run(cmd, timeout=30.0):
         invoked.append(list(cmd))
-        if cmd[1:3] == ["task", "show"]:
+        if cmd[1:4] == ["task", "feedback", "show"]:
             return subprocess.CompletedProcess(
                 cmd,
                 0,
@@ -68,6 +68,7 @@ def test_host_approval_wrapper_invokes_exact_noca_cli_argv(tmp_path: Path) -> No
             [
                 "/usr/local/bin/noca",
                 "task",
+                "feedback",
                 "show",
                 "workstation-01",
                 "--task-id",

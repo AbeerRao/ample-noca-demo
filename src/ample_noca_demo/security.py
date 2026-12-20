@@ -387,11 +387,12 @@ def generate_dev_tls_bundle(
     os.chmod(out_dir, 0o700)
     now = dt.datetime.now(dt.UTC)
 
-    # 1. Local CA
+    # 1. Local CA (includes SKI + AKI for Python 3.13 / OpenSSL VERIFY_X509_STRICT)
     ca_key = ec.generate_private_key(ec.SECP256R1())
     ca_name = x509.Name(
         [x509.NameAttribute(NameOID.COMMON_NAME, "ample-noca-demo-local-ca")]
     )
+    ca_ski = x509.SubjectKeyIdentifier.from_public_key(ca_key.public_key())
     ca_cert = (
         x509.CertificateBuilder()
         .subject_name(ca_name)
@@ -401,6 +402,11 @@ def generate_dev_tls_bundle(
         .not_valid_before(now - dt.timedelta(minutes=5))
         .not_valid_after(now + dt.timedelta(days=valid_days))
         .add_extension(x509.BasicConstraints(ca=True, path_length=0), critical=True)
+        .add_extension(ca_ski, critical=False)
+        .add_extension(
+            x509.AuthorityKeyIdentifier.from_issuer_subject_key_identifier(ca_ski),
+            critical=False,
+        )
         .add_extension(
             x509.KeyUsage(
                 digital_signature=True,
@@ -418,7 +424,7 @@ def generate_dev_tls_bundle(
         .sign(ca_key, hashes.SHA256())
     )
 
-    # 2. Server leaf signed by local CA
+    # 2. Server leaf signed by local CA (SKI + AKI + KeyUsage for VERIFY_X509_STRICT)
     srv_key = ec.generate_private_key(ec.SECP256R1())
     srv_name = x509.Name(
         [x509.NameAttribute(NameOID.COMMON_NAME, dns_names[0] if dns_names else "localhost")]
@@ -435,6 +441,28 @@ def generate_dev_tls_bundle(
         .not_valid_before(now - dt.timedelta(minutes=5))
         .not_valid_after(now + dt.timedelta(days=valid_days))
         .add_extension(x509.BasicConstraints(ca=False, path_length=None), critical=True)
+        .add_extension(
+            x509.SubjectKeyIdentifier.from_public_key(srv_key.public_key()),
+            critical=False,
+        )
+        .add_extension(
+            x509.AuthorityKeyIdentifier.from_issuer_subject_key_identifier(ca_ski),
+            critical=False,
+        )
+        .add_extension(
+            x509.KeyUsage(
+                digital_signature=True,
+                content_commitment=False,
+                key_encipherment=False,
+                data_encipherment=False,
+                key_agreement=False,
+                key_cert_sign=False,
+                crl_sign=False,
+                encipher_only=False,
+                decipher_only=False,
+            ),
+            critical=True,
+        )
         .add_extension(x509.SubjectAlternativeName(san_entries), critical=False)
         .add_extension(
             x509.ExtendedKeyUsage([ExtendedKeyUsageOID.SERVER_AUTH]), critical=False

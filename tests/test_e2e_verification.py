@@ -27,8 +27,10 @@ def test_full_end_to_end_demo_verification_and_no_secret_leaks(tmp_path: Path) -
     assert "verdict: INTACT" in summary["verifier"]["bundle_stdout"]
     assert "ACK_HELD" in summary["verifier"]["bundle_stdout"]
     assert "Tamper-evident, not tamper-proof." in summary["verifier"]["bundle_stdout"]
-    assert "DEFECTS 0" in summary["verifier"]["agent_run_stdout"]
+    assert "result: DEFECTS 0 NOTES 0" in summary["verifier"]["agent_run_stdout"]
     assert summary["verifier"]["reveal_call_stdout"] == "MATCH"
+    manifest_doc = json.loads(res.reveal_manifest.read_text(encoding="utf-8"))
+    assert manifest_doc["format"] == "ample-agent-run-manifest-2"
 
     # Verify self-contained zero-JS HTML report and zero local home-dir path leaks
     html = res.report_html.read_text(encoding="utf-8")

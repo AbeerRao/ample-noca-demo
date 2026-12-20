@@ -7,9 +7,9 @@ honestly. This wrapper runs on the **operator host** right where the human runs:
 
     noca task respond <target> --task-id <id> --request-id <id> --decision approve|deny
 
-It optionally queries ``noca task show <target> --task-id <id> --request-id <id>``
+It optionally queries ``noca task feedback show <target> --task-id <id> --request-id <id>``
 first to bind the pending tool arguments and observation IDs, executes the real
-``noca task respond`` with strict argv (zero ``shell=True``), and seals a signed
+``noca task respond`` with strict argv (zero ``shell=True``), and seals a tamper-evident
 Ample receipt from the operator host recording the exact approval decision and
 request digest.
 """
@@ -96,6 +96,7 @@ def record_host_approval(
             [
                 noca_bin,
                 "task",
+                "feedback",
                 "show",
                 clean_target,
                 "--task-id",

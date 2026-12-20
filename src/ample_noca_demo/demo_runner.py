@@ -60,6 +60,7 @@ from starlette.routing import Route
 import ample_receipts_client as ar
 from ample_receipts_client.run_reveal import write_run_reveal
 from ample_receipts_client.salts import load_salt_key_file
+from ample_receipts_client.tool_run import ToolIdentity
 from ample_noca_demo.approval_wrapper import record_host_approval
 from ample_noca_demo.controller_proxy import (
     ControllerProxyConfig,
@@ -281,8 +282,8 @@ def _build_mock_noca_controller_app(auth: NocaBearerAuth) -> Starlette:
 
     return Starlette(
         routes=[
-            Route("/v1/click", handle_click, methods=["POST"]),
-            Route("/v1/screenshot", handle_screenshot, methods=["POST"]),
+            Route("/mouse/click", handle_click, methods=["POST"]),
+            Route("/screenshot/screen", handle_screenshot, methods=["POST"]),
         ]
     )
 
@@ -675,7 +676,7 @@ def run_demo(out_dir: Path, *, run_id: str = "noca-task-001", force: bool = Fals
 
                 # --- Scenario Step 3: HTTPS Controller execution via Seam 2 ---
                 c1 = https_client.post(
-                    f"{proxy_srv.base_url}/v1/click",
+                    f"{proxy_srv.base_url}/mouse/click",
                     headers={
                         "Authorization": f"Bearer {sandbox_token}",
                         "X-Noca-Caller-Mode": "native",
@@ -687,6 +688,32 @@ def run_demo(out_dir: Path, *, run_id: str = "noca-task-001", force: bool = Fals
                 click_out = c1.json()
                 obs_id = str(click_out["observation_id"])
 
+                # Record the tool execution bound to the AgentRun (manifest-2 verification).
+                tool_result_content = json.dumps(
+                    {
+                        "status": "ok",
+                        "observation_id": obs_id,
+                        "state_version": 2,
+                    },
+                    separators=(",", ":"),
+                )
+                tool_rec = receipts.tool_run_recorder(
+                    model_runtime.get_run(run_id), retain_copies=True
+                )
+                tool_rec.record(
+                    1,
+                    "call_noca_click_1",
+                    tool_result_content,
+                    tool=ToolIdentity(
+                        module="ample_noca_demo.controller_proxy",
+                        qualname="computer_click_and_verify",
+                    ),
+                    arguments=json.dumps(
+                        {"x": 640, "y": 360, "observation_id": "obs-initial-001"},
+                        separators=(",", ":"),
+                    ),
+                )
+
                 # --- Scenario Step 4: NOCA Native model call 2 (answers tool call) ---
                 step2_req = {
                     "model": "nvidia/nemotron-noca-demo",
@@ -696,14 +723,7 @@ def run_demo(out_dir: Path, *, run_id: str = "noca-task-001", force: bool = Fals
                         {
                             "role": "tool",
                             "tool_call_id": "call_noca_click_1",
-                            "content": json.dumps(
-                                {
-                                    "status": "ok",
-                                    "observation_id": obs_id,
-                                    "state_version": 2,
-                                },
-                                separators=(",", ":"),
-                            ),
+                            "content": tool_result_content,
                         },
                     ],
                 }
@@ -741,7 +761,7 @@ def run_demo(out_dir: Path, *, run_id: str = "noca-task-001", force: bool = Fals
 
                 # --- Scenario Step 7: NOCA Lite / External agent pass via Seam 2 ---
                 c2 = https_client.post(
-                    f"{proxy_srv.base_url}/v1/screenshot",
+                    f"{proxy_srv.base_url}/screenshot/screen",
                     headers={
                         "Authorization": f"Bearer {sandbox_token}",
                         "X-Noca-Caller-Mode": "lite",
@@ -782,6 +802,7 @@ def run_demo(out_dir: Path, *, run_id: str = "noca-task-001", force: bool = Fals
             run_id=run_id,
             salt_key=salt_key,
             copies=model_runtime.reveal_copies(run_id),
+            tool_copies=tool_rec.copies(),
         )
 
         # --- Write one sample receipt F1 payload for standalone `reveal-call` verification ---

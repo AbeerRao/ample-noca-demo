@@ -19,9 +19,9 @@ This demo sits **outside** NOCA's sandbox and creates a permanent, tamper-eviden
 
 Think of this demo as three lightweight observers sitting outside NOCA's sandbox:
 
-1. **Model Shim (`model-shim`)** — Sits behind NOCA's host model router. Every prompt sent to the model and every reply coming back gets turned into a signed, hash-chained receipt.
+1. **Model Shim (`model-shim`)** — Sits behind NOCA's host model router. Every prompt sent to the model and every reply coming back gets turned into a tamper-evident, hash-chained receipt.
 2. **Controller Proxy (`controller-proxy`)** — Sits in front of NOCA's HTTPS target controllers (Computer `:8000`, Browser `:8001`, Terminal `:8002`). Whether the caller is NOCA Native, NOCA Lite, Codex, or a custom script, every action and screenshot hash is recorded outside the sandbox. It also keeps the real target controller password on the host so the sandbox never holds it.
-3. **Host Approval Wrapper & Exporter (`approve` and `export-task`)** — Wraps `noca task respond` on the operator's machine so human "approve / deny" decisions are signed from the host, and exports NOCA's `tasks.sqlite3` read-only. A built-in cross-check compares what the sandbox *claims* happened against what the host and controller proxy actually saw, flagging any forged approvals or observations.
+3. **Host Approval Wrapper & Exporter (`approve` and `export-task`)** — Wraps `noca task respond` on the operator's machine so human "approve / deny" decisions are recorded in tamper-evident receipts from the host, and exports NOCA's `tasks.sqlite3` read-only. A built-in cross-check compares what the sandbox *claims* happened against what the host and controller proxy actually saw, flagging any forged approvals or observations.
 
 ---
 
@@ -31,11 +31,11 @@ Ample acts like a tamper-evident black box flight recorder for AI runs, built on
 
 - **No plaintext on the ledger (Commitments) + Optional Local Plaintext Log:** Instead of sending raw prompts, answers, or screenshots to the ledger, Ample creates a salted SHA-256 fingerprint ("commitment") of each piece. The ledger stores only those fingerprints and metadata. If an auditor needs to inspect one specific prompt or answer later, you can reveal *just that one piece* along with its salt — the auditor checks that it matches the fingerprint without seeing the rest of the run.
   - **Want readable plaintext logs like NOCA's own `audit.py`?** Just like NOCA keeps readable (secret-redacted) plaintext chat/event logs inside the sandbox, this demo also writes a **host-side readable plaintext log** (`plaintext-log.jsonl`, strictly outside `bundle/`, saved `0600` when running live) that records every model turn, human approval, controller call, and exported NOCA event while automatically redacting Bearer tokens, API keys, passwords, and raw base64 screenshots — so your readable logs survive sandbox deletion too.
-- **Tamper-evident chain (Signatures + Hash Chain):** Every receipt is signed by your client key (proving *who* recorded it) and linked to the previous receipt in an Ed25519-signed hash chain (proving *nothing was edited, inserted, or deleted* after the fact). Change even 1 byte in a receipt or a revealed file and verification immediately fails.
+- **Tamper-evident chain (Client Auth + Hash Chain):** Every receipt is authenticated with your client key (proving *who* recorded it) and linked to the previous receipt in a tamper-evident hash chain (proving *nothing was edited, inserted, or deleted* after the fact). Change even 1 byte in a receipt or a revealed file and verification immediately fails.
 - **Offline verification:** At the end of a run, you export a self-contained folder (`bundle/`) plus public keys. Anyone can check it with Ample's zero-dependency open-source verifier (`ample-receipts-verifier`) on an air-gapped machine — no server, no database, and no internet needed. It also generates a single-file HTML audit report with zero JavaScript.
 
 **Demo mode vs. Production Ample:**
-- This repo includes a small local demo ledger so you can run everything in 2 minutes with zero setup. That gives you **client signatures (C1)** and a **signed hash chain (C2)**.
+- This repo includes a small local demo ledger so you can run everything in 2 minutes with zero setup. That gives you **client key authentication (C1)** and a **tamper-evident hash chain (C2)**.
 - Pointing the exact same CLI at the Ample receipts service automatically adds **trusted third-party timestamps (C3, RFC 3161 TSA)** and **write-once object storage (C4, e.g. S3 Object Lock)** — with no code changes here.
 
 *(Closing invariant: **Tamper-evident, not tamper-proof.** Ample cannot stop someone from modifying a file, but it makes any modification mathematically obvious during verification.)*
@@ -77,6 +77,19 @@ ample-noca-demo run-demo --out /tmp/my-noca-demo
 ---
 
 ## Operating with real NVIDIA NOCA
+
+### 0. Initialize your Ample receipts folder (one-time setup)
+
+Before starting `model-shim` or `controller-proxy`, initialize `~/.ample-noca/receipts` using `ample-receipts init` with your tenant ID, receipts service URL, API key file (`0600`), and out-of-band ledger public keys:
+
+```bash
+ample-receipts init \
+  --dir ~/.ample-noca/receipts \
+  --tenant "$AMPLE_TENANT" \
+  --service-url "https://your-receipts-service.example/t/$AMPLE_TENANT" \
+  --api-key-file ~/.ample-noca/api-key.txt \
+  --ledger-keys ~/.ample-noca/ledger-public-keys.json
+```
 
 ### 1. Start the Model Shim and point NOCA's router at it
 

@@ -186,9 +186,11 @@ def test_tls_verification_rejects_untrusted_ca(tmp_path: Path) -> None:
     )
     srv.start()
     try:
-        # Trusted CA succeeds
+        # Trusted CA succeeds even under Python 3.13's OpenSSL VERIFY_X509_STRICT
         good_ctx = build_client_ssl_context(ca1)
         assert good_ctx.minimum_version == ssl.TLSVersion.TLSv1_2
+        if hasattr(ssl, "VERIFY_X509_STRICT"):
+            good_ctx.verify_flags |= ssl.VERIFY_X509_STRICT
         with httpx.Client(verify=good_ctx, timeout=5.0) as c:
             assert c.get(f"{srv.base_url}/ping").status_code == 200
 
